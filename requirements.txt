@@ -1,0 +1,14 @@
+kokoro-onnx==0.4.7
+mcp==2.3.0
+numpy==2.5.5
+onnx-asr[hub]==0.13.0
+onnxruntime==1.32.0
+pillow==13.0.0
+pyobjc-framework-ApplicationServices==13.1
+pyobjc-framework-AVFoundation==13.1
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-Quartz==13.1
+pyobjc-framework-Vision==13.1
+pyobjc-framework-WebKit==13.1
+pywebview==6.2.1
+soundfile==0.14.0

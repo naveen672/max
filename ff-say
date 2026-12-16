@@ -1,0 +1,5 @@
+#!/bin/zsh
+DIR=${0:A:h}  # the folder this script lives in (symlinks resolved)
+# Send a command to the running Freefall as if spoken:  ff-say "play the Avengers Doomsday trailer"
+curl -s -X POST -H "Content-Type: application/json" -H "X-Freefall-Token: $(cat $DIR/.token)" \
+  --data "$(python3 -c 'import json,sys;print(json.dumps({"text":" ".join(sys.argv[1:])}))' "$@")" http://127.0.0.1:47111/command

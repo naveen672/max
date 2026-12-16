@@ -1,0 +1,683 @@
+[
+  {
+    "name": "hello",
+    "say": "Max, say hello to Instagram",
+    "match": [
+      [
+        "hello",
+        "instagram"
+      ],
+      [
+        "hello",
+        "youtube"
+      ],
+      [
+        "sayhi",
+        "instagram"
+      ],
+      [
+        "sayhi",
+        "youtube"
+      ],
+      [
+        "sayhello"
+      ],
+      [
+        "say",
+        "instagram"
+      ],
+      [
+        "say",
+        "youtube"
+      ]
+    ],
+    "do": "Call write_on_screen ONCE with 'Hello Instagram 👋' (use 'YouTube' instead of 'Instagram' if they said YouTube) for 4 seconds. No screenshot, nothing else.",
+    "run": [
+      {
+        "write": "Hello {who} 👋",
+        "seconds": 4
+      }
+    ]
+  },
+  {
+    "name": "trailer",
+    "say": "Max, play the Avengers Doomsday trailer",
+    "match": [
+      [
+        "doomsday",
+        "trailer"
+      ],
+      [
+        "avengers",
+        "trailer"
+      ],
+      [
+        "play",
+        "doomsday"
+      ],
+      [
+        "play",
+        "avengers"
+      ],
+      [
+        "trailer"
+      ]
+    ],
+    "do": "open_url https://www.youtube.com/watch?v=Wb8Tq_HD4E8 with browser 'Google Chrome' (official Marvel final trailer; it reuses the open YouTube tab). If the screenshot shows an ad with a 'Skip' button or a big play button, click it. Then stop.",
+    "run": [
+      {
+        "url": "https://www.youtube.com/watch?v=Wb8Tq_HD4E8",
+        "browser": "Google Chrome"
+      }
+    ]
+  },
+  {
+    "name": "tickets",
+    "say": "Max, show me Avengers Doomsday tickets in Bengaluru",
+    "match": [
+      [
+        "doomsday",
+        "ticket"
+      ],
+      [
+        "movie",
+        "ticket"
+      ],
+      [
+        "bookmyshow"
+      ],
+      [
+        "district"
+      ],
+      [
+        "book",
+        "doomsday"
+      ],
+      [
+        "ticket"
+      ]
+    ],
+    "do": "open_url https://www.district.in/movies/avengers-doomsday-movie-tickets-in-bengaluru-MV176735 with browser 'Google Chrome'. If a language popup shows, click 'Proceed'. Then scroll down 5 so the theatres and show times are visible. Do NOT select seats, book or pay. Then stop.",
+    "run": [
+      {
+        "url": "https://www.district.in/movies/avengers-doomsday-movie-tickets-in-bengaluru-MV176735",
+        "browser": "Google Chrome"
+      },
+      {
+        "wait": 2.5
+      }
+    ],
+    "then": "The District Avengers: Doomsday page is open in Chrome. Take one screenshot. If a 'Choose preferred language' popup is showing, click its Proceed button (English is already selected). Then scroll down 3 so theatres and show times are visible. Never pick seats, book or pay. Reply 'Done.'"
+  },
+  {
+    "name": "traffic",
+    "say": "Max, how long from Silk Board to the airport?",
+    "match": [
+      [
+        "silk",
+        "board"
+      ],
+      [
+        "silkboard"
+      ],
+      [
+        "airport"
+      ],
+      [
+        "traffic"
+      ]
+    ],
+    "do": "open_url https://www.google.com/maps/dir/Silk+Board+Junction,+Bengaluru/Kempegowda+International+Airport,+Bengaluru with browser 'Google Chrome'. Then stop.",
+    "run": [
+      {
+        "url": "https://www.google.com/maps/dir/Silk+Board+Junction,+Bengaluru/Kempegowda+International+Airport,+Bengaluru",
+        "browser": "Google Chrome"
+      }
+    ]
+  },
+  {
+    "name": "calculator",
+    "say": "Max, open Calculator and work out 999 plus 326",
+    "match": [
+      [
+        "calculator"
+      ],
+      [
+        "calculate"
+      ],
+      [
+        "plus"
+      ],
+      [
+        "minus"
+      ],
+      [
+        "into"
+      ],
+      [
+        "times"
+      ],
+      [
+        "multipl"
+      ],
+      [
+        "divided"
+      ]
+    ],
+    "do": "open_app Calculator. Then ONE do_actions: key 'escape', key 'escape', then type the expression using only digits and + - * / (e.g. '999+326'), then key 'return'. Reply with just the result.",
+    "run": [
+      {
+        "app": "Calculator"
+      },
+      {
+        "wait": 0.6
+      },
+      {
+        "key": "escape"
+      },
+      {
+        "key": "escape"
+      },
+      {
+        "type": "{expr}"
+      },
+      {
+        "key": "return"
+      }
+    ],
+    "run_bare": [
+      {
+        "app": "Calculator"
+      }
+    ]
+  },
+  {
+    "name": "music",
+    "say": "Max, play some no-copyright music",
+    "match": [
+      [
+        "copyright",
+        "music"
+      ],
+      [
+        "lofi"
+      ],
+      [
+        "lo",
+        "fi"
+      ],
+      [
+        "play",
+        "music"
+      ],
+      [
+        "play",
+        "song"
+      ],
+      [
+        "chill",
+        "music"
+      ]
+    ],
+    "do": "open_url https://www.youtube.com/watch?v=EVdNpo8Aneo with browser 'Google Chrome' (NCS Best of Chill, copyright-free; it reuses the open YouTube tab). If an ad 'Skip' button shows, click it. Then stop.",
+    "run": [
+      {
+        "url": "https://www.youtube.com/watch?v=EVdNpo8Aneo",
+        "browser": "Google Chrome"
+      }
+    ]
+  },
+  {
+    "name": "volume",
+    "say": "Max, volume 10 percent",
+    "match": [
+      [
+        "volume"
+      ],
+      [
+        "percent"
+      ]
+    ],
+    "do": "Call set_volume with the number they said (mute = 0, full = 100). Nothing else, no screenshot.",
+    "run": [
+      {
+        "volume": "{number}"
+      }
+    ]
+  },
+  {
+    "name": "whatsapp",
+    "say": "Max, send 'Doomsday tickets ready?' to Alex on WhatsApp",
+    "match": [
+      [
+        "whatsapp"
+      ]
+    ],
+    "do": "open_app WhatsApp. ONE do_actions: click the Search box at the top of the chat list, key 'cmd+a', type the contact name (match by sound: 'aleks' = 'Alex'), wait 1. From that screenshot click the best-matching chat. Then ONE do_actions: click the message box at the bottom ('Type a message'), type the message exactly, key 'return'. Then stop.",
+    "priority": 10
+  },
+  {
+    "name": "claude",
+    "say": "Max, open Claude and build a Doomsday countdown website",
+    "match": [
+      [
+        "claude",
+        "website"
+      ],
+      [
+        "claude",
+        "countdown"
+      ],
+      [
+        "claude",
+        "build"
+      ],
+      [
+        "claude",
+        "app"
+      ],
+      [
+        "claude",
+        "make"
+      ]
+    ],
+    "do": "open_app Claude. ONE do_actions: key 'cmd+n', wait 1, type the request (if they only said a countdown website: 'Build a beautiful single-page Avengers Doomsday countdown to 17 December 2026, 9:00 AM IST, as an HTML artifact. Make it look cinematic.'), key 'return'. Don't wait for Claude to finish; stop.",
+    "priority": 10,
+    "run": [
+      {
+        "app": "Claude"
+      },
+      {
+        "wait": 1.2
+      },
+      {
+        "key": "cmd+n"
+      },
+      {
+        "wait": 0.8
+      },
+      {
+        "type": "{claude_prompt}"
+      },
+      {
+        "key": "return"
+      }
+    ]
+  },
+  {
+    "name": "ending",
+    "say": "Max, say bye to YouTube and Instagram",
+    "priority": 3,
+    "match": [
+      [
+        "bye"
+      ],
+      [
+        "thank",
+        "watching"
+      ],
+      [
+        "goodbye"
+      ]
+    ],
+    "do": "Write bye on screen.",
+    "run": [
+      {
+        "write": "Bye YouTube & Instagram 👋",
+        "seconds": 4
+      },
+      {
+        "wait": 4.2
+      },
+      {
+        "write": "Comment MAX 👇 for the setup",
+        "seconds": 7
+      }
+    ]
+  },
+  {
+    "name": "clear",
+    "say": "Max, clear the screen",
+    "match": [
+      [
+        "clear",
+        "screen"
+      ],
+      [
+        "clear",
+        "drawing"
+      ],
+      [
+        "erase"
+      ]
+    ],
+    "do": "Call draw_on_screen with an empty list.",
+    "run": [
+      {
+        "clear": true
+      }
+    ]
+  },
+  {
+    "name": "claude_new",
+    "say": "Max, open Claude and start a new chat",
+    "priority": 20,
+    "match": [
+      [
+        "claude",
+        "newchat"
+      ],
+      [
+        "claude",
+        "new",
+        "conversation"
+      ]
+    ],
+    "do": "open_app Claude, then key cmd+n.",
+    "run": [
+      {
+        "app": "Claude"
+      },
+      {
+        "wait": 1.0
+      },
+      {
+        "key": "cmd+n"
+      }
+    ]
+  },
+  {
+    "name": "compose",
+    "say": "Max, compose a message to Alex saying that Max is also awesome as ChatGPT Skydive",
+    "priority": 9,
+    "match": [
+      [
+        "compose"
+      ],
+      [
+        "draft",
+        "mail"
+      ],
+      [
+        "new",
+        "mail"
+      ],
+      [
+        "write",
+        "mail"
+      ],
+      [
+        "write",
+        "email"
+      ],
+      [
+        "new",
+        "email"
+      ],
+      [
+        "draft",
+        "email"
+      ],
+      [
+        "mail",
+        "to",
+        "saying"
+      ],
+      [
+        "email",
+        "to",
+        "saying"
+      ]
+    ],
+    "do": "Compose the email in Gmail (don't send).",
+    "run": [
+      {
+        "url": "https://mail.google.com/mail/?view=cm&fs=1&to={mail_to_email_q}&su={mail_subject_q}&body={mail_body_q}",
+        "browser": "Google Chrome"
+      },
+      {
+        "wait_loaded": true,
+        "timeout": 20,
+        "settle": 0.5
+      }
+    ],
+    "run_bare": [
+      {
+        "url": "https://mail.google.com/mail/?view=cm&fs=1",
+        "browser": "Google Chrome"
+      }
+    ],
+    "run_by_name": [
+      {
+        "url": "https://mail.google.com/mail/?view=cm&fs=1&su={mail_subject_q}&body={mail_body_q}",
+        "browser": "Google Chrome"
+      },
+      {
+        "wait_loaded": true,
+        "timeout": 20,
+        "settle": 2.0
+      },
+      {
+        "type": "{mail_to}"
+      },
+      {
+        "wait": 2.0
+      },
+      {
+        "key": "return"
+      }
+    ]
+  },
+  {
+    "name": "guide",
+    "say": "Max, where do I book the tickets?",
+    "priority": 15,
+    "match": [
+      [
+        "where"
+      ],
+      [
+        "pointto"
+      ],
+      [
+        "pointat"
+      ],
+      [
+        "showmewhere"
+      ]
+    ],
+    "do": "GUIDE MODE — do NOT click or type anything. Take one screenshot. If what they ask about isn't visible (wrong app in front), call open_app 'Google Chrome' and look again. Find it, then call draw_on_screen ONCE with a circle around it (r about 1.3x its size) AND an arrow pointing at it from up-left, both labelled briefly (e.g. 'Book here'). Reply with a few words saying where it is."
+  },
+  {
+    "name": "book",
+    "say": "Max, where do I book the tickets?",
+    "priority": 16,
+    "match": [
+      [
+        "where",
+        "book"
+      ],
+      [
+        "where",
+        "ticket"
+      ],
+      [
+        "how",
+        "book"
+      ]
+    ],
+    "run": [
+      {
+        "url": "https://www.district.in/movies/avengers-doomsday-movie-tickets-in-bengaluru-MV176735",
+        "browser": "Google Chrome"
+      },
+      {
+        "wait": 2.5
+      }
+    ],
+    "then": "GUIDE MODE. The District Avengers: Doomsday tickets page for Bengaluru is open in Chrome. Take one screenshot. If a 'Choose preferred language' popup shows, click Proceed and take another screenshot. Do NOT click anything else. Then call draw_on_screen ONCE: a circle around the first available showtime button (r about 1.4x its size) labelled 'Book here', plus an arrow pointing at it from up-left. Reply with a few words."
+  },
+  {
+    "name": "pause",
+    "say": "Max, stop the Avengers trailer",
+    "priority": 12,
+    "match": [
+      [
+        "stopit"
+      ],
+      [
+        "pause"
+      ],
+      [
+        "mute"
+      ],
+      [
+        "stop",
+        "trailer"
+      ],
+      [
+        "stop",
+        "youtube"
+      ],
+      [
+        "stop",
+        "video"
+      ],
+      [
+        "stop",
+        "avengers"
+      ],
+      [
+        "stop",
+        "doom"
+      ],
+      [
+        "stop",
+        "straight"
+      ],
+      [
+        "stop",
+        "music"
+      ],
+      [
+        "stop",
+        "playing"
+      ],
+      [
+        "stop",
+        "song"
+      ],
+      [
+        "stopthat"
+      ]
+    ],
+    "do": "Pause the playing YouTube video.",
+    "run": [
+      {
+        "media": "pause"
+      }
+    ]
+  },
+  {
+    "name": "thumbs",
+    "say": "Max, when I give a thumbs up, capture a photo",
+    "priority": 14,
+    "match": [
+      [
+        "thumbs"
+      ],
+      [
+        "thumb",
+        "up"
+      ],
+      [
+        "thumbsup"
+      ]
+    ],
+    "do": "Open Photo Booth and wait for a thumbs up.",
+    "run": [
+      {
+        "app": "Photo Booth"
+      },
+      {
+        "wait": 1.0
+      },
+      {
+        "gesture": "thumbs_up",
+        "app": "Photo Booth",
+        "key": "cmd+t",
+        "timeout": 40
+      }
+    ]
+  },
+  {
+    "name": "sendmail",
+    "say": "Max, send the mail",
+    "priority": 8,
+    "match": [
+      [
+        "send",
+        "mail"
+      ],
+      [
+        "send",
+        "email"
+      ],
+      [
+        "send",
+        "it"
+      ],
+      [
+        "sendit"
+      ],
+      [
+        "send",
+        "the",
+        "message"
+      ]
+    ],
+    "do": "Send the open Gmail draft (cmd+return).",
+    "run": [
+      {
+        "app": "Google Chrome"
+      },
+      {
+        "wait": 0.4
+      },
+      {
+        "key": "cmd+return"
+      }
+    ]
+  },
+  {
+    "name": "resume",
+    "say": "Max, play the video again",
+    "priority": 12,
+    "match": [
+      [
+        "resume"
+      ],
+      [
+        "continue",
+        "video"
+      ],
+      [
+        "play",
+        "again"
+      ],
+      [
+        "unpause"
+      ],
+      [
+        "play",
+        "it"
+      ]
+    ],
+    "do": "Resume the YouTube video.",
+    "run": [
+      {
+        "media": "play"
+      }
+    ]
+  }
+]

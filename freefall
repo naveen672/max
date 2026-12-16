@@ -1,0 +1,20 @@
+#!/bin/zsh
+DIR=${0:A:h}  # the folder this script lives in (symlinks resolved)
+# Max: say "Max, ..." or hold ⌃Space, and Claude drives your Mac.
+#   max            start (panel at the top of the screen)
+#   max stop       quit Max completely
+#   max restart    quit and start again
+#   max status     is it running?
+#   max --cli      old terminal version
+stop_max() {
+  pkill -f "freefall/app.py" ; pkill -f "whisper-server.*4711[23]"
+  pgrep -f "claude -p --input-format stream-json" >/dev/null && pkill -f "claude -p --input-format stream-json"
+  sleep 1; echo "Max stopped."
+}
+case "$1" in
+  stop) stop_max; exit 0 ;;
+  restart) stop_max; shift; nohup "$DIR/.venv/bin/python" "$DIR/app.py" "$@" > "$DIR/app.out" 2>&1 & disown; echo "Max restarted."; exit 0 ;;
+  status) if pgrep -f "freefall/app.py" >/dev/null; then echo "Max is running."; else echo "Max is not running."; fi; exit 0 ;;
+  --cli) shift; exec "$DIR/.venv/bin/python" "$DIR/freefall.py" "$@" ;;
+esac
+exec "$DIR/.venv/bin/python" "$DIR/app.py" "$@"

@@ -1,0 +1,22 @@
+#!/bin/zsh
+DIR=${0:A:h}  # the folder this script lives in (symlinks resolved)
+# Records the laptop screen + mic and the MacBook camera at the same time, for a Freefall demo video.
+# Usage: freefall-rec [name]    then press Enter (or Ctrl-C) to stop.
+name=${1:-take_$(date +%H%M%S)}
+out=$DIR/recordings/$name; mkdir -p $out
+scr=$(ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | grep "Capture screen 0" | sed -E 's/.*\[([0-9]+)\] Capture.*/\1/')
+cam=$(ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | grep -m1 "MacBook Pro Camera" | sed -E 's/.*\[([0-9]+)\] .*/\1/')
+mic=$(ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | sed -n '/audio devices/,$p' | grep -m1 "MacBook Pro Microphone" | sed -E 's/.*\[([0-9]+)\] .*/\1/')
+date +%s.%N > $out/start_epoch.txt; python3 -c "import time;print(f'{time.time():.3f}')" > $out/start_epoch.txt
+ffmpeg -hide_banner -loglevel error -f avfoundation -capture_cursor 1 -framerate 30 -i "${scr}:${mic}" \
+  -c:v h264_videotoolbox -b:v 24M -c:a aac -b:a 192k -y $out/screen.mov < /dev/null &
+p1=$!
+ffmpeg -hide_banner -loglevel error -f avfoundation -framerate 30 -video_size 1920x1080 -i "${cam}:" \
+  -c:v h264_videotoolbox -b:v 12M -y $out/camera.mov < /dev/null &
+p2=$!
+echo "● Recording screen + camera + mic → $out"
+echo "  Press Enter to stop."
+trap 'kill -INT $p1 $p2 2>/dev/null' INT
+read -r _
+kill -INT $p1 $p2 2>/dev/null; wait $p1 $p2 2>/dev/null
+echo "Saved: $out"; ls -la $out

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --r: 24px;
+    --ink: rgba(255,255,255,.96); --ink-2: rgba(255,255,255,.62); --ink-3: rgba(255,255,255,.40);
+    --blue: #4f8cff; --violet: #9b6bff; --cyan: #3fd4ff; --pink: #ff6fb5;
+    --amber: #ffb547; --red: #ff5f57; --green: #32d583;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; height: 100%; overflow: hidden;
+    font: 13px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    color: var(--ink); -webkit-user-select: none; cursor: default; -webkit-font-smoothing: antialiased; }
+
+  /* the window itself is frosted glass (native blur); this adds tint + a hairline edge */
+  .card { position: absolute; inset: 0; border-radius: var(--r);
+    background: linear-gradient(180deg, rgba(36,38,48,.55), rgba(18,19,26,.62));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.10);
+    display: flex; flex-direction: column; overflow: hidden; }
+
+  .row { display: flex; align-items: center; gap: 11px; height: 48px; padding: 0 9px 0 9px; flex: none; }
+  body.big .row { height: 56px; padding: 0 10px 0 10px; }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .status { font-size: 11px; font-weight: 500; letter-spacing: .01em; color: var(--ink-3); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; transition: color .3s; }
+  .main { font-size: 14px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; }
+  .main.dim { color: var(--ink-2); font-weight: 500; }
+  body.idle .status { display: none; }
+  body.idle .main { font-size: 13.5px; }
+
+  /* ---- orb: one clean circle, a slowly turning colour gradient + glass highlight (no blurred layers) ---- */
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .orb { width: 30px; height: 30px; border-radius: 50%; position: relative; flex: none;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 32%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 45%, rgba(8,12,35,.45) 100%),
+      conic-gradient(from var(--a), #4f8cff, #9b6bff, #ff6fb5, #3fd4ff, #4f8cff);
+    animation: turn var(--spd, 8s) linear infinite;
+    transform: scale(var(--s, 1)); transition: transform .09s linear, box-shadow .4s, width .3s, height .3s;
+    box-shadow: 0 0 12px rgba(79,140,255,.45); }
+  .orb i { display: none; }
+  @keyframes turn { to { --a: 360deg; } }
+  body.big .orb { width: 34px; height: 34px; }
+  body.idle .orb { --spd: 10s; }
+  body.awake .orb { --spd: 2s; box-shadow: 0 0 0 4px rgba(79,140,255,.18), 0 0 22px rgba(79,140,255,.75); }
+  body.thinking .orb, body.working .orb { --spd: 1.2s; box-shadow: 0 0 20px rgba(155,107,255,.7); }
+  body.confirm .orb { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 32%),
+      conic-gradient(from var(--a), #ffb547, #ff8a3d, #ffd36b, #ffb547); box-shadow: 0 0 20px rgba(255,181,71,.7); }
+  body.error .orb { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.8) 0, rgba(255,255,255,0) 32%), #ff5f57; }
+  body.done .orb { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.7) 0, rgba(255,255,255,0) 32%),
+      conic-gradient(from var(--a), #32d583, #2bc4a0, #5ee39b, #32d583); box-shadow: 0 0 18px rgba(50,213,131,.6); }
+  .check { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(.6);
+    transition: opacity .25s, transform .35s cubic-bezier(.2,1.4,.4,1); z-index: 2; }
+  .check svg { width: 58%; height: 58%; }
+  .check path { stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset .45s .1s ease-out; }
+  body.done .check { opacity: 1; transform: none; }
+  body.done .check path { stroke-dashoffset: 0; }
+
+  /* ---- live voice wave ---- */
+  .wave { display: none; align-items: center; gap: 2.5px; height: 22px; flex: none; padding-right: 6px; }
+  body.awake .wave { display: flex; }
+  .wave b { width: 3px; height: 4px; border-radius: 2px; background: linear-gradient(var(--cyan), var(--blue));
+    transition: height .08s linear; }
+
+  /* ---- right side: timer + stop ---- */
+  .timer { display: none; font: 500 11.5px -apple-system, system-ui; font-variant-numeric: tabular-nums; color: var(--ink-3); flex: none; }
+  body.working .timer, body.thinking .timer { display: block; }
+  .stop { display: none; width: 28px; height: 28px; border-radius: 50%; border: 0; flex: none;
+    background: rgba(255,255,255,.12); place-items: center; transition: background .2s; }
+  .stop:hover { background: rgba(255,95,87,.35); }
+  .stop b { width: 9px; height: 9px; border-radius: 2.5px; background: #fff; display: block; }
+  body.working .stop, body.thinking .stop { display: grid; }
+
+  /* ---- step lines ---- */
+  .steps { display: none; flex-direction: column; gap: 6px; padding: 0 16px 14px 55px; }
+  body.tall .steps { display: flex; }
+  .step { display: flex; gap: 8px; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden;
+    animation: rise .3s cubic-bezier(.2,.8,.2,1) both; }
+  .step span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .step .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); margin-top: 5px; flex: none; }
+  .step.now { color: var(--ink); }
+  .step.now .dot { background: var(--violet); }
+  .step.now span:last-child { background: linear-gradient(90deg, #fff 0%, #fff 40%, rgba(255,255,255,.45) 50%, #fff 60%, #fff 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+  /* ---- approval card ---- */
+  .ask { display: none; margin: 0 12px 12px; padding: 12px; border-radius: 14px; background: rgba(255,181,71,.10);
+    box-shadow: inset 0 0 0 1px rgba(255,181,71,.25); }
+  body.confirm .ask { display: block; }
+  .ask p { font-size: 13px; margin-bottom: 10px; }
+  .acts { display: flex; gap: 8px; align-items: center; }
+  .acts .hint { flex: 1; font-size: 11px; color: var(--ink-3); }
+  .acts button { height: 28px; padding: 0 15px; border-radius: 14px; border: 0; font: 600 12px -apple-system, system-ui; }
+  .no { background: rgba(255,255,255,.12); color: #fff; }
+  .yes { background: var(--amber); color: #2a1800; }
+  .bar { height: 2px; margin-top: 10px; border-radius: 1px; background: rgba(255,181,71,.2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--amber); }
+</style>
+</head>
+<body class="idle">
+  <div class="card">
+    <div class="row">
+      <div class="orb" id="orb"><i></i><i></i><i></i>
+        <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>
+      <div class="text">
+        <div class="status" id="status">Max</div>
+        <div class="main dim" id="main">Ask Max</div>
+      </div>
+      <div class="wave" id="wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="timer" id="timer"></div>
+      <button class="stop" title="Stop" onclick="pywebview.api.stop()"><b></b></button>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="ask">
+      <p id="askText"></p>
+      <div class="acts"><span class="hint">Say “allow” or “stop”</span>
+        <button class="no" onclick="pywebview.api.answer(false)">Stop</button>
+        <button class="yes" onclick="pywebview.api.answer(true)">Allow</button></div>
+      <div class="bar"><i id="askBar"></i></div>
+    </div>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const bars = [...document.querySelectorAll('#wave b')];
+const shape = [.35, .6, .85, 1, .85, .6, .35];
+let t0 = null, tick = null;
+window.ui = {
+  set(s) {
+    const st = s.state || 'idle';
+    const tall = (s.steps && s.steps.length && (st === 'working' || st === 'thinking')) || st === 'confirm';
+    document.body.className = st + (tall ? ' tall' : '') + (st !== 'idle' ? ' big' : '');
+    document.documentElement.style.setProperty('--r', (s.radius || 24) + 'px');
+    if (s.status !== undefined) $('status').textContent = s.status;
+    if (s.main !== undefined) { $('main').textContent = s.main; $('main').className = 'main' + (s.mainStyle === 'dim' ? ' dim' : ''); }
+    if (s.steps) {
+      const list = s.steps.slice(-3);
+      $('steps').innerHTML = list.map((x, i) =>
+        `<div class="step${i === list.length - 1 && st !== 'done' ? ' now' : ''}"><span class="dot"></span><span>${x.text.replace(/</g, '&lt;')}</span></div>`).join('');
+    }
+    if (s.ask !== undefined) {
+      $('askText').textContent = s.ask;
+      const b = $('askBar'); b.style.transition = 'none'; b.style.width = '100%';
+      requestAnimationFrame(() => { b.style.transition = `width ${s.askSecs || 60}s linear`; b.style.width = '0%'; });
+    }
+    if (s.timer === 'start') { t0 = Date.now(); clearInterval(tick);
+      tick = setInterval(() => { $('timer').textContent = ((Date.now() - t0) / 1000).toFixed(1) + 's'; }, 100); }
+    if (s.timer === 'stop' || s.timer === 'clear') clearInterval(tick);
+    if (s.timer === 'clear') $('timer').textContent = '';
+  },
+  level(v) {
+    v = Math.min(1, v);
+    bars.forEach((b, i) => b.style.height = (4 + v * shape[i] * (0.7 + Math.random() * .5) * 18) + 'px');
+    $('orb').style.setProperty('--s', 1 + v * .14);
+  },
+};
+</script>
+</body>
+</html>

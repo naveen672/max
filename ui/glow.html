@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; }
+  html, body { background: transparent; overflow: hidden; width: 100%; height: 100%; }
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .edge { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .edge::before, .edge::after { content: ""; position: absolute; inset: 0; border-radius: 12px; padding: 3px;
+    background: conic-gradient(from var(--a), #4f8cff, #9b6bff, #ff6fb5, #ffb547, #3fd4ff, #4f8cff);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask-composite: exclude; animation: edgespin 3.5s linear infinite; }
+  .edge::after { padding: 12px; filter: blur(22px); opacity: .75; }
+  body.on .edge { opacity: 1; }
+  @keyframes edgespin { to { --a: 360deg; } }
+  .ghost { position: fixed; left: 0; top: 0; width: 26px; height: 26px; pointer-events: none; opacity: 0;
+    transition: transform .14s cubic-bezier(.2,.8,.2,1), opacity .25s; will-change: transform; z-index: 2; }
+  .ghost.show { opacity: 1; }
+  .ghost svg { filter: drop-shadow(0 0 6px rgba(95,180,255,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  .ghost .tag { position: absolute; left: 22px; top: 18px; padding: 2px 7px; border-radius: 9px; font: 600 10px -apple-system, system-ui;
+    color: #0b1a33; background: linear-gradient(90deg, #bfe6ff, #8fc8ff); white-space: nowrap; }
+  .ring { position: fixed; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+    border: 2px solid rgba(140,200,255,.95); animation: ring .5s ease-out forwards; z-index: 1; }
+  @keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+  .write { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); pointer-events: none; z-index: 3;
+    font: 800 64px/1.1 -apple-system, "SF Pro Display", system-ui; color: #fff; text-align: center; max-width: 80%;
+    letter-spacing: -.01em; text-shadow: 0 0 24px rgba(95,180,255,.9), 0 4px 18px rgba(0,0,0,.55); }
+  .write span { display: inline-block; opacity: 0; transform: translateY(18px) scale(.96); filter: blur(6px);
+    transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1), filter .35s ease; white-space: pre; }
+  .write.on span { opacity: 1; transform: none; filter: none; }
+  #ink { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
+  #ink .s { fill: none; stroke: #ffcc33; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(255,190,40,.85)); }
+  #ink .hl { fill: rgba(255,204,51,.18); stroke: #ffcc33; stroke-width: 3; }
+  #ink .lbl { font: 700 22px -apple-system, system-ui; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.65); stroke-width: 5px; }
+  #ink .draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: drawin .55s cubic-bezier(.3,.7,.2,1) forwards; }
+  @keyframes drawin { to { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+  <div class="edge"></div>
+  <div class="ghost" id="ghost">
+    <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 2.5 L4 21 L9 16.4 L12.4 24 L15.6 22.6 L12.3 15.2 L19 15.2 Z"
+      fill="#ffffff" stroke="#2f6bff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <div class="tag">Max</div>
+  </div>
+  <div class="write" id="write"></div>
+  <svg id="ink"><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#ffcc33"/></marker></defs><g id="shapes"></g></svg>
+<script>
+const ghost = document.getElementById('ghost');
+let hideT = null;
+window.g = {
+  on(v) { document.body.className = v ? 'on' : ''; if (!v) ghost.classList.remove('show'); },
+  cursor(x, y, action) {
+    ghost.classList.add('show');
+    ghost.style.transform = `translate(${x - 4}px, ${y - 2}px)`;
+    if (action === 'click') setTimeout(() => {
+      const r = document.createElement('div'); r.className = 'ring';
+      r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    }, 140);
+    clearTimeout(hideT); hideT = setTimeout(() => ghost.classList.remove('show'), 4000);
+  },
+  hide() { ghost.classList.remove('show'); },
+  draw(shapes, secs) {
+    const g = document.getElementById('shapes'), NS = 'http://www.w3.org/2000/svg';
+    const add = (tag, attrs, cls) => { const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]); e.setAttribute('class', cls); g.appendChild(e); return e; };
+    for (const s of shapes) {
+      let e;
+      if (s.type === 'circle') e = add('ellipse', {cx: s.x, cy: s.y, rx: s.r * 1.15, ry: s.r * 0.85}, 's draw');
+      else if (s.type === 'arrow') e = add('line', {x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, 'marker-end': 'url(#ah)'}, 's draw');
+      else if (s.type === 'highlight') e = add('rect', {x: s.x, y: s.y, width: s.w, height: s.h, rx: 10}, 'hl draw');
+      if (e && e.getTotalLength) e.style.setProperty('--len', Math.ceil(e.getTotalLength() + 4));
+      if (s.label) { const t = add('text', {x: (s.x ?? s.x2) + (s.r || 0) + 14, y: (s.y ?? s.y2) - (s.r || 0) - 8}, 'lbl'); t.textContent = s.label; }
+    }
+    clearTimeout(this._dt); this._dt = setTimeout(() => this.clear(), secs * 1000);
+  },
+  clear() { document.getElementById('shapes').innerHTML = ''; },
+  write(text, secs) {
+    const w = document.getElementById('write');
+    w.className = 'write';
+    w.innerHTML = text.split(/(\s+)/).map((t) => `<span>${t.replace(/</g, '&lt;')}</span>`).join('');
+    [...w.children].forEach((sp, i) => sp.style.transitionDelay = (i * 0.06) + 's');
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('on')));
+    clearTimeout(this._wt);
+    this._wt = setTimeout(() => { w.classList.remove('on'); }, secs * 1000);
+  },
+};
+</script>
+</body>
+</html>

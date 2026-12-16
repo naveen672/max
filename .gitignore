@@ -1,0 +1,17 @@
+# private — never commit
+contacts.json
+aliases.json
+.token
+recordings/
+*.log
+app.out
+.mcp-freefall.json
+.stop
+# local environment
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# reference copy of Freefall (only its LICENSE is kept)
+vendor/ff-ref/*
+!vendor/ff-ref/LICENSE
